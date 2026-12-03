@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>GoFootPatrocinios</AssemblyName>
+    <RootNamespace>GoFootPatrocinios</RootNamespace>
+    <OutputPath>dist\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <LangVersion>latest</LangVersion>
+    <GameDataDir Condition="'$(GameDataDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Gofoot Playtest\data_BrasfootRevival_windows_x86_64</GameDataDir>
+    <ModLoaderDistDir Condition="'$(ModLoaderDistDir)' == ''">..\gofoot-mod-loader\dist</ModLoaderDistDir>
+    <ModDeployDir>$(ModLoaderDistDir)\mods\patrocinios</ModDeployDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tests\**" />
+    <EmbeddedResource Remove="Tests\**" />
+    <None Remove="Tests\**" />
+    <Content Include="mod.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.3.3" ExcludeAssets="runtime" />
+    <Reference Include="GoFootLoader.Core">
+      <HintPath>$(ModLoaderDistDir)\GoFootLoader.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>$(GameDataDir)\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BrasfootRevival">
+      <HintPath>$(GameDataDir)\BrasfootRevival.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToModLoader" AfterTargets="Build" Condition="Exists('$(ModLoaderDistDir)\GoFootLoader.Core.dll')">
+    <MakeDir Directories="$(ModDeployDir)" />
+    <Copy SourceFiles="$(TargetPath);$(ProjectDir)mod.json" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\Config\FeatureConfigs.cs" Link="Config\FeatureConfigs.cs" />
+    <Compile Include="..\src\Config\PatrociniosConfig.cs" Link="Config\PatrociniosConfig.cs" />
+    <Compile Include="..\src\Features\CustomCatalog\CatalogBrandDefinition.cs" Link="Features\CustomCatalog\CatalogBrandDefinition.cs" />
+    <Compile Include="..\src\Features\CustomCatalog\CatalogRepository.cs" Link="Features\CustomCatalog\CatalogRepository.cs" />
+    <Compile Include="..\src\Features\CustomLogos\LogoResolver.cs" Link="Features\CustomLogos\LogoResolver.cs" />
+    <Compile Include="..\src\Features\PaymentFormulas\PaymentCalculator.cs" Link="Features\PaymentFormulas\PaymentCalculator.cs" />
+    <Compile Include="..\src\Features\PerformanceBonuses\PerformanceBonusCalculator.cs" Link="Features\PerformanceBonuses\PerformanceBonusCalculator.cs" />
+    <Compile Include="..\src\Features\OfferGeneration\OfferSelector.cs" Link="Features\OfferGeneration\OfferSelector.cs" />
+    <Compile Include="..\src\Features\ContractManagement\ContractActionCalculator.cs" Link="Features\ContractManagement\ContractActionCalculator.cs" />
+    <Compile Include="..\src\Features\NamingRights\NamingRightsCalculator.cs" Link="Features\NamingRights\NamingRightsCalculator.cs" />
+    <Compile Include="..\src\Features\MultiSlotSponsors\MultiSlotCalculator.cs" Link="Features\MultiSlotSponsors\MultiSlotCalculator.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>
