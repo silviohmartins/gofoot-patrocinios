@@ -15,6 +15,7 @@ public sealed class PaymentCalculatorTests
         Assert.Equal(481_000L, PaymentCalculator.CalculateMonthlyRetainer(2, 13, 80, vanillaCfg));
         Assert.Equal(78_000L, PaymentCalculator.CalculateMatchPayment(2, 13, 40_000, vanillaCfg));
         Assert.Equal(1.95, PaymentCalculator.GetEffectivePerFanEuro(13, vanillaCfg), precision: 4);
+        Assert.Equal(1.95m, PaymentCalculator.GetEffectivePerFanEuroDecimal(13, vanillaCfg));
 
         // Skål (Tipo 1, val=80000, rep=35)
         Assert.Equal(80_000L, PaymentCalculator.CalculateMonthlyRetainer(1, 80_000, 35, vanillaCfg));
@@ -40,6 +41,8 @@ public sealed class PaymentCalculatorTests
 
         // Tipo 2 com taxa efetiva transparente (0.20 * 13 = €2,60/torcedor)
         Assert.Equal(2.60, PaymentCalculator.GetEffectivePerFanEuro(13, cfg), precision: 4);
+        Assert.Equal(2.60m, PaymentCalculator.GetEffectivePerFanEuroDecimal(13, cfg));
+        Assert.Equal(0m, PaymentCalculator.GetEffectivePerFanEuroDecimal(0, cfg));
         Assert.Equal(104_000L, PaymentCalculator.CalculateMatchPayment(2, 13, 40_000, cfg));
     }
 

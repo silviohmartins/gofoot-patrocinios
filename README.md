@@ -4,10 +4,10 @@ Mod modular para o **GoFoot** (`com.gofoot.patrocinios`) carregado via **GoFoot 
 
 | Propriedade | Valor |
 |---|---|
-| Versão do mod | `0.1.0` |
+| Versão do mod | `0.1.1` |
 | GoFoot Mod Loader mínimo | `1.0.0` |
 | GoFoot mínimo | `0.5.0` |
-| Testado no GoFoot | `0.6.1` |
+| Testado no GoFoot | `0.6.2` |
 | Sessões online | Não (`allowOnline: false` — suspenso automaticamente pelo loader) |
 
 ## Requisitos

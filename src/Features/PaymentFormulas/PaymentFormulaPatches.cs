@@ -35,6 +35,25 @@ internal static class PaymentFormulaPatches
         return false;
     }
 
+    [HarmonyPatch(nameof(SponsorService.DescribeVariableRate), new[] { typeof(int), typeof(long) })]
+    [HarmonyPrefix]
+    private static bool DescribeVariableRate_Prefix(int type, long value, ref string __result)
+    {
+        if (!PaymentFormulasFeature.IsActive)
+        {
+            return true;
+        }
+
+        PaymentFormulasConfig cfg = PatrociniosConfig.Current.PaymentFormulas;
+        if (!cfg.TransparentUiDescription && !cfg.RebalanceFormulas)
+        {
+            return true;
+        }
+
+        __result = FormatVariableRate(type, value, cfg);
+        return false;
+    }
+
     [HarmonyPatch(nameof(SponsorService.DescribePayment), new[] { typeof(int), typeof(long), typeof(int) })]
     [HarmonyPrefix]
     private static bool DescribePayment_Prefix(int type, long value, int reputation, ref string __result)
@@ -52,29 +71,15 @@ internal static class PaymentFormulaPatches
 
         long monthly = PaymentCalculator.CalculateMonthlyRetainer(type, value, reputation, cfg);
         string monthlyText = MoneyFormatter.Format(monthly);
+        string variableText = FormatVariableRate(type, value, cfg);
 
-        switch (type)
+        __result = type switch
         {
-            case 2:
-            {
-                double perFanEuro = PaymentCalculator.GetEffectivePerFanEuro(value, cfg);
-                string perFanText = FormatDecimalMoney(perFanEuro);
-                __result = Loc.T("{monthly}/mês + {value}/torcedor", ("monthly", monthlyText), ("value", perFanText));
-                return false;
-            }
-            case 3:
-            {
-                __result = Loc.T("{monthly}/mês + {value}% de cashback", ("monthly", monthlyText), ("value", value));
-                return false;
-            }
-            default:
-            {
-                long perMatch = PaymentCalculator.CalculateMatchPayment(1, value, 0, cfg);
-                string perMatchText = MoneyFormatter.Format(perMatch);
-                __result = Loc.T("{monthly}/mês + {value}/jogo", ("monthly", monthlyText), ("value", perMatchText));
-                return false;
-            }
-        }
+            2 => Loc.T("{monthly}/mês + {value}/torcedor", ("monthly", monthlyText), ("value", variableText)),
+            3 => Loc.T("{monthly}/mês + {value}% de cashback", ("monthly", monthlyText), ("value", value)),
+            _ => Loc.T("{monthly}/mês + {value}/jogo", ("monthly", monthlyText), ("value", variableText))
+        };
+        return false;
     }
 
     [HarmonyPatch(nameof(SponsorService.ProcessPaymentForMatch))]
@@ -116,17 +121,13 @@ internal static class PaymentFormulaPatches
         return true;
     }
 
-    private static string FormatDecimalMoney(double euroValue)
+    private static string FormatVariableRate(int type, long value, PaymentFormulasConfig cfg)
     {
-        FinanceCurrency currency = MoneyFormatter.Current;
-        double converted = currency == FinanceCurrency.Real ? euroValue * MoneyFormatter.RealExchangeRate : euroValue;
-        string prefix = currency == FinanceCurrency.Real ? "R$ " : "€";
-
-        if (Math.Abs(converted - Math.Round(converted)) < 0.005)
+        return type switch
         {
-            return $"{prefix}{Math.Round(converted).ToString("N0", Loc.Culture)}";
-        }
-
-        return $"{prefix}{converted.ToString("N2", Loc.Culture)}";
+            2 => MoneyFormatter.FormatCents(PaymentCalculator.GetEffectivePerFanEuroDecimal(value, cfg)),
+            3 => $"{value}%",
+            _ => MoneyFormatter.Format(PaymentCalculator.CalculateMatchPayment(1, value, 0, cfg))
+        };
     }
 }

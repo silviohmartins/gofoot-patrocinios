@@ -84,6 +84,17 @@ public static class PaymentCalculator
         return value * rate;
     }
 
+    public static decimal GetEffectivePerFanEuroDecimal(long value, PaymentFormulasConfig cfg)
+    {
+        if (value <= 0)
+        {
+            return 0m;
+        }
+
+        decimal rate = cfg.RebalanceFormulas ? (decimal)cfg.Type2MatchRate : 0.15m;
+        return value * rate;
+    }
+
     public static int AdjustAttendanceForMatchSide(
         int attendance,
         string teamId,
